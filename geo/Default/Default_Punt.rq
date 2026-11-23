@@ -1,5 +1,6 @@
 # Alle punt-objecten
 # 
+# 20261123/mv: Fout bij maaiveldhoogte hersteld
 # 20261020/mv: Doorzoeken naar stelsel bij object-groepen Aansluiting en Infiltratievoorziening
 # 20261016/mv: Voor 3D weergave: contouren (put en bouwwerk) en hoogte-bouwwerk erbij (?Buitengrens, ?HoogteBouwwerk)
 #              Buitengrens alleen voor 3D nabewerking (export CityGML), niet in GML/XSD
@@ -111,7 +112,8 @@ WHERE
       ?oriMvd gwsw:hasAspect ?asp1 .
       # de boel is al verwerkt in de subquery?
       FILTER NOT EXISTS {?asp1 rdf:type gwsw:Maaiveldhoogte; gwsw:hasAspect [ rdf:type gwsw:Inwinning ; gwsw:hasAspect [ rdf:type gwsw:DatumInwinning ; ] ; ] .}
-      ?asp1 gwsw:hasValue  ?Maaiveldhoogte . 
+      ?asp1 rdf:type gwsw:Maaiveldhoogte ; # Type-selectie ontbrak! Dan kan kenmerk gwsw:Punt ook meekomen (20261123)
+            gwsw:hasValue  ?Maaiveldhoogte . 
     }
    }
   optional {?obj gwsw:hasAspect [ rdf:type gwsw:Begindatum ; gwsw:hasValue ?Begindatum ; ] .}

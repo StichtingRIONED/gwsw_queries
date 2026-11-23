@@ -1,5 +1,6 @@
 # Beheer_Put.rq (20170930)
 
+# 20261123/mv: Fout bij maaiveldhoogte hersteld
 # 20261016/mv: Voor 3D weergave: contouren put erbij (?Buitengrens)
 #              Buitengrens alleen voor 3D nabewerking (export CityGML), niet in GML/XSD
 # 20261013/mv: Selecteer op datum inwinning maaiveld, alleen meest recente waarde gebruiken
@@ -74,7 +75,8 @@ WHERE
       ?oriMvd gwsw:hasAspect ?asp1 .
       # de boel is al verwerkt in de subquery?
       FILTER NOT EXISTS {?asp1 rdf:type gwsw:Maaiveldhoogte; gwsw:hasAspect [ rdf:type gwsw:Inwinning ; gwsw:hasAspect [ rdf:type gwsw:DatumInwinning ; ] ; ] .}
-      ?asp1 gwsw:hasValue  ?Maaiveldhoogte . 
+      ?asp1 rdf:type gwsw:Maaiveldhoogte ; # Type-selectie ontbrak! Dan kan kenmerk gwsw:Punt ook meekomen (20261123)
+            gwsw:hasValue  ?Maaiveldhoogte . 
 
       optional { # geen datum maar wel wijze van inwinning?
         ?asp1 gwsw:hasAspect [ rdf:type gwsw:Inwinning ; gwsw:hasAspect [ rdf:type gwsw:WijzeVanInwinning ; gwsw:hasReference ?wijzeInwinningMaaiveld ; ] ; ] ;
