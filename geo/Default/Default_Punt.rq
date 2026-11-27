@@ -1,5 +1,7 @@
 # Alle punt-objecten
 # 
+# 20261127/mv: Hersteld: Ontbrekende objecten van uitsluitend type gwsw:ExtraObjectType (alleen rol-type, geen functie-type)
+#              Voorlopig komen nu alle typen mee (kans op dubbele geo-objecten) (SPARQL-beperking, zie query-syntax)
 # 20261123/mv: Fout bij maaiveldhoogte hersteld
 # 20261020/mv: Doorzoeken naar stelsel bij object-groepen Aansluiting en Infiltratievoorziening
 # 20261016/mv: Voor 3D weergave: contouren (put en bouwwerk) en hoogte-bouwwerk erbij (?Buitengrens, ?HoogteBouwwerk)
@@ -24,6 +26,7 @@ WHERE
 { 
   {
     ?obj gwsw:hasAspect ?ori .
+    FILTER (!(isBlank(?obj)))
     #?ori rdf:type gwsw:TopologischElement . 
     ?ori sesame:directType ?oriType .
     FILTER (?oriType IN (gwsw:Bouwwerkorientatie, gwsw:Putorientatie, gwsw:Hulpstukorientatie)) # Alleen de compositieobjecten. [sync] met Default_Punt_deel (20250915)
@@ -41,18 +44,39 @@ WHERE
   UNION # ook de zelfstandige compartimenten (LET OP: dataset-fout, maar komt vaak voor: water bij de wijn) (20261015)
   {
     ?obj rdf:type gwsw:Compartiment .
-    FILTER NOT EXISTS {?obj gwsw:isPartOf [rdf:type gwsw:Put ;] . } # komt al mee in Default_Punt_deel
-    FILTER NOT EXISTS {?obj gwsw:isPartOf [rdf:type gwsw:Bouwwerk ;] . } # komt al mee in Default_Punt_deel
+    FILTER NOT EXISTS { ?obj gwsw:isPartOf [rdf:type gwsw:Put ;] . } # komt al mee in Default_Punt_deel
+    FILTER NOT EXISTS { ?obj gwsw:isPartOf [rdf:type gwsw:Bouwwerk ;] . } # komt al mee in Default_Punt_deel
     ?obj gwsw:hasAspect ?ori .
     ?ori rdf:type gwsw:Compartimentorientatie .
   }
-  FILTER (!(isBlank(?obj)))
-  ?obj sesame:directType ?type .
-  FILTER (!(isBlank(?type)))
-  FILTER NOT EXISTS { ?type rdfs:subClassOf gwsw:ExtraObjecttype } # Alleen functionele types (20261011)
+  # Alternatief voor sesame:directType, gaat niet sneller/beter (20261127)
+  #?obj rdf:type ?type .
+  #FILTER NOT EXISTS { ?obj rdf:type ?otherType . ?otherType rdfs:subClassOf+ ?type . FILTER (?otherType != ?type) }
 
+  ?obj sesame:directType ?type .
+
+  # Voorlopig alle types in query-tabel (20261127)
+    
+  # Zoek de multiTypes via optional/filter. Vertraagd enorm (20261127)
+  #BIND (IF (NOT EXISTS { ?type rdfs:subClassOf gwsw:ExtraObjecttype }, true, false) as ?funcType)
+  #optional {
+  #  ?obj sesame:directType ?extraType . # SPARQL zoekt door: een tweede of weer de eerste
+  #  FILTER (?extraType != ?type) # Een extra type?
+  #  BIND (true as ?multiType)
+  #}
+  ## Achteraf filteren op functioneel type werkt niet!
+  ##FILTER (NOT EXISTS { ?type rdfs:subClassOf gwsw:ExtraObjecttype } || !BOUND(?multiType)) # Meerdere types: ExtraObjecttype vervalt (20261126)
+  #FILTER (?funcType || !BOUND(?multiType))
+  
+  # Zoek de multiTypes via subquery. Vertraagd enorm (20261126)
+  #FILTER (!(isBlank(?type)))
+  #{
+  #  SELECT ?obj (count(?t) as ?atType) WHERE { ?obj sesame:directType ?t . FILTER (!(isBlank(?t))) } GROUP BY ?obj
+  #}
+  #FILTER (NOT EXISTS { ?type rdfs:subClassOf gwsw:ExtraObjecttype } || ?atType = 1) # Meerdere types: ExtraObjecttype vervalt (20261126)
+  
   ?ori gwsw:hasAspect [ rdf:type gwsw:Punt ; gwsw:hasValue ?Punt ; ] .
-  optional {?ori gwsw:hasAspect [ rdf:type gwsw:Buitengrens ; gwsw:hasValue ?Buitengrens ; ] .} # Toegevoegd (niet in XSD, alleen voor 3D bewerking) (20261016)
+  optional { ?ori gwsw:hasAspect [ rdf:type gwsw:Buitengrens ; gwsw:hasValue ?Buitengrens ; ] .} # Toegevoegd (niet in XSD, alleen voor 3D bewerking) (20261016)
 
   optional { ?obj rdfs:label ?naam . } # niet meer verplicht (alleen geometrie moet kloppen) (20220518)   
  
@@ -113,7 +137,7 @@ WHERE
       # de boel is al verwerkt in de subquery?
       FILTER NOT EXISTS {?asp1 rdf:type gwsw:Maaiveldhoogte; gwsw:hasAspect [ rdf:type gwsw:Inwinning ; gwsw:hasAspect [ rdf:type gwsw:DatumInwinning ; ] ; ] .}
       ?asp1 rdf:type gwsw:Maaiveldhoogte ; # Type-selectie ontbrak! Dan kan kenmerk gwsw:Punt ook meekomen (20261123)
-            gwsw:hasValue  ?Maaiveldhoogte . 
+            gwsw:hasValue ?Maaiveldhoogte . 
     }
    }
   optional {?obj gwsw:hasAspect [ rdf:type gwsw:Begindatum ; gwsw:hasValue ?Begindatum ; ] .}

@@ -1,4 +1,4 @@
-# Geo-thema Default (20210521)
+# Default_lijn (20210521)
 
 # 20261116/mv: WIBONThema ipv WIONThema
 # 20261020/mv: Doorzoeken naar stelsel bij object-groep Infiltratievoorziening
@@ -33,6 +33,7 @@ WHERE
   ?obj sesame:directType ?type .
   FILTER (!(isBlank(?type)))
   
+  # Alternatieve filtering werk ook niet (zie Default_Punt.rq) (20261127)
   # Nog even uitgeschakeld houden (20261016)
   # In datamodel 1.7.0 werd hiermee ook gwsw:Persleiding uitgesloten, modelleerfout gecorrigeerd in datamodel en serverfile (20261016)
   #FILTER NOT EXISTS { ?type rdfs:subClassOf gwsw:ExtraObjecttype } # Alleen functionele types (20261013)
